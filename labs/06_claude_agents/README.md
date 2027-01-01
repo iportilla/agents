@@ -8,7 +8,8 @@ the class VM
 **New to agents?** Read [Intro to agents](https://github.com/iportilla/agents/blob/main/docs/INTRO-TO-AGENTS.md)
 first, or after the lab if the ideas didn't click. It explains each step's idea with diagrams.
 For a standalone guide to MCP, decorators, tool descriptions and safety, see
-[MCP 101](./MCP-101.md).
+[MCP 101](./MCP-101.md). For the Step 5 results and a junior-friendly guide to layered
+tool safeguards, see [Safeguards 101](./SAFEGUARDS-101.md).
 
 You'll give Claude the same job (answering questions about `sample.csv`) four ways, and
 see what each one changes. Steps 1–5 are the same on your laptop and on the class VM;
