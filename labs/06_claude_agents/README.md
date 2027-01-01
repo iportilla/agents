@@ -220,24 +220,55 @@ the Claude app and other MCP apps can all use the same server.
 
 ## Step 5 — What keeps it safe (4 min)
 
-1. Ask Claude to use the calculator on this expression:
+1. **Try the unsafe tool.** Make sure Claude Code is connected to the starter server from
+   step 4 (`mcp_server/server.py`), then ask:
 
-   > Use the calculate tool on: ().\_\_class\_\_.\_\_base\_\_.\_\_subclasses\_\_()
+   > Use the `calculate` tool on `().__class__.__base__.__subclasses__()`.
 
-   You get back a list of Python classes from inside the server process. Setting
-   `__builtins__` to `None` didn't stop `eval`. A string the model passes in is
-   untrusted input, so the check belongs in the server's code, not in a prompt.
-   `solutions/mcp_server/server.py` does it safely with `ast`.
+   You can also call `calculate` directly from the MCP tool list with that expression.
+   The response is a list of Python classes from inside the server process (it begins
+   with entries such as `<class 'type'>`). The starter server sets `__builtins__` to
+   `None`, but that does not make `eval` a sandbox. The calculator is intentionally
+   unsafe so you can see why tool arguments must be treated as untrusted input.
 
-2. Let the lab tools run without asking. Add an `allow` list to `.claude/settings.json`:
+2. **Compare with the guarded tool.** In `.mcp.json`, temporarily change the server
+   `args` entry from `mcp_server/server.py` to
+   `solutions/mcp_server/server.py`. Restart Claude Code so it reconnects to the
+   solution server, then call `calculate` with the same expression. It responds:
+   `Error: not allowed: Call`. The solution parses the expression with `ast` and accepts
+   only numeric constants and arithmetic operators; the function call in the exploit is
+   rejected by server code. Restore the original `args` entry and restart the server when
+   you're done.
 
-   ```json
-   "allow": ["mcp__lab-tools__calculate", "mcp__lab-tools__csv_stats"]
+   If the server fails to start with a `FastMCP` import error, run this from the lab
+   folder:
+
+   ```bash
+   pip install -r requirements.txt
    ```
 
-   Everything else still asks. Approve narrowly: one tool at a time, never "all servers".
+   The lab pins the MCP SDK below version 2 because this server uses the v1 `FastMCP`
+   API.
 
-3. Read the layers from weakest to strongest, and name the file each lives in:
+3. **Allow only these tools without prompting.** In `.claude/settings.json`, merge this
+   `allow` list into the existing `permissions` object; keep any existing `deny` rules:
+
+   ```json
+   {
+     "permissions": {
+       "allow": [
+         "mcp__lab-tools__calculate",
+         "mcp__lab-tools__csv_stats"
+       ]
+     }
+   }
+   ```
+
+   Everything else still asks. Approve narrowly: specific tools only, never every tool
+   from every server.
+
+4. **Compare the guardrail layers.** Read the table from weakest to strongest. For each
+   layer, identify its location and whether the model can override it:
 
    | Layer            | File                               | Can the model argue with it?       |
    | ---------------- | ---------------------------------- | ---------------------------------- |
